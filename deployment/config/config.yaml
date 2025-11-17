@@ -3,14 +3,14 @@
 
 # SABNZBD Configuration
 sabnzbd:
-  host: 10.10.10.37
+  host: 10.10.10.0
   port: 3012
-  api_key: 17ea23d40aa64c47801c4a682337049c
+  api_key: xxxxxxx
 
 # Jellyfin Configuration
 jellyfin:
-  base_url: http://10.10.10.37:3019
-  api_key: 967168d538934257b7e1ca0a2355b77a
+  base_url: http://10.10.10.0:3019
+  api_key: xxxxxxx
 
 # Disk Monitoring
 disk:
