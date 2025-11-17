@@ -33,14 +33,14 @@ A real-time monitoring dashboard for SABNZBD downloads, disk usage, and Jellyfin
 ### One-Line Installation
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/ReelMetrics/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/DropzoneNinja/ReelMetrics/main/install.sh | bash
 ```
 
 ### Manual Installation
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/ReelMetrics.git
+   git clone https://github.com/DropzoneNinja/ReelMetrics.git
    cd ReelMetrics
    ```
 
@@ -255,7 +255,7 @@ The installation script can optionally create a systemd service. To manually cre
 2. SSH into the container
 3. Run the installation script:
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/ReelMetrics/main/install.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/DropzoneNinja/ReelMetrics/main/install.sh | bash
    ```
 
 ### Docker (Coming Soon)

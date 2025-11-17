@@ -22,7 +22,7 @@ echo ""
 if [ ! -d "venv" ]; then
     echo -e "${RED}ERROR: Virtual environment not found${NC}"
     echo "Please run the installation script first:"
-    echo "  curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/ReelMetrics/main/install.sh | bash"
+    echo "  curl -fsSL https://raw.githubusercontent.com/DropzoneNinja/ReelMetrics/main/install.sh | bash"
     exit 1
 fi
 

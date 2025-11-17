@@ -3,10 +3,10 @@
 # Media Stats Monitor - Remote Installation Script
 #
 # This script can be run directly from GitHub:
-# curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/ReelMetrics/main/install.sh | bash
+# curl -fsSL https://raw.githubusercontent.com/DropzoneNinja/ReelMetrics/main/install.sh | bash
 #
 # Or download and run:
-# wget https://raw.githubusercontent.com/YOUR_USERNAME/ReelMetrics/main/install.sh
+# wget https://raw.githubusercontent.com/DropzoneNinja/ReelMetrics/main/install.sh
 # chmod +x install.sh
 # ./install.sh
 ################################################################################
@@ -21,7 +21,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-REPO_URL="https://github.com/YOUR_USERNAME/ReelMetrics.git"
+REPO_URL="https://github.com/DropzoneNinja/ReelMetrics.git"
 INSTALL_DIR="$HOME/ReelMetrics"
 PYTHON_MIN_VERSION="3.9"
 
