@@ -1,0 +1,49 @@
+# Media Stats Monitor Configuration
+# Copy this file to config.yaml and update with your settings
+
+# SABNZBD Configuration
+sabnzbd:
+  host: localhost
+  port: 8080
+  api_key: your_sabnzbd_api_key_here
+
+# Jellyfin Configuration
+jellyfin:
+  base_url: http://localhost:8096
+  api_key: your_jellyfin_api_key_here
+
+# Disk Monitoring
+disk:
+  monitored_volumes:
+    - /
+    - /mnt/media
+    - /mnt/downloads
+
+# Collection Intervals
+collection:
+  download_interval_seconds: 30  # SABNZBD polling (10-300 seconds)
+  disk_interval_minutes: 5       # Disk usage check (1-60 minutes)
+  library_interval_minutes: 5    # Jellyfin library scan (1-60 minutes)
+
+# Web Server
+server:
+  host: 0.0.0.0  # Listen on all interfaces
+  port: 8080     # Dashboard port
+
+# Authentication
+auth:
+  username: admin
+  password: CHANGE_THIS_PASSWORD  # IMPORTANT: Change this!
+
+# Database
+database:
+  path: data/metrics.db
+
+# Data Retention
+retention:
+  retention_days: 30  # Keep metrics for 30 days
+
+# Logging
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: logs/media-stats.log

@@ -1,0 +1,501 @@
+/**
+ * Responsive Design & Accessibility Styles
+ *
+ * Breakpoints:
+ * - Mobile: < 640px (default)
+ * - Tablet: 640px - 1024px
+ * - Desktop: > 1024px
+ *
+ * Accessibility:
+ * - WCAG 2.1 Level AA compliance
+ * - High contrast mode support
+ * - Reduced motion support
+ * - Touch target sizing (44x44px minimum)
+ */
+
+/* ========================================
+   Mobile-First Base Styles
+   ======================================== */
+
+/* Already defined in main.css, these are mobile defaults */
+
+/* ========================================
+   Tablet Breakpoint (e640px)
+   ======================================== */
+
+@media (min-width: 640px) {
+    /* Typography Scale Up */
+    :root {
+        --font-size-base: 1rem;
+        --font-size-lg: 1.125rem;
+        --font-size-xl: 1.25rem;
+        --font-size-2xl: 1.5rem;
+        --font-size-3xl: 2rem;
+    }
+
+    /* Container Padding */
+    .container {
+        padding: var(--spacing-xl);
+    }
+
+    /* Header */
+    .header__content {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .header__title {
+        font-size: var(--font-size-3xl);
+    }
+
+    /* Dashboard Grid - 2 columns */
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Metric Cards */
+    .metric-card {
+        padding: var(--spacing-xl);
+    }
+
+    .metric-row__value--large {
+        font-size: var(--font-size-3xl);
+    }
+}
+
+/* ========================================
+   Desktop Breakpoint (e1024px)
+   ======================================== */
+
+@media (min-width: 1024px) {
+    /* Container Max Width */
+    .container {
+        max-width: 1280px;
+        padding: var(--spacing-2xl);
+    }
+
+    /* Dashboard Grid - 3 columns */
+    .dashboard {
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--spacing-xl);
+    }
+
+    /* Metric Cards - Larger Spacing */
+    .metric-card {
+        padding: var(--spacing-2xl);
+    }
+
+    /* Header Actions - More Spacing */
+    .header__actions {
+        gap: var(--spacing-lg);
+    }
+}
+
+/* ========================================
+   Large Desktop Breakpoint (e1280px)
+   ======================================== */
+
+@media (min-width: 1280px) {
+    .container {
+        max-width: 1536px;
+    }
+
+    /* Allow 4 columns for very wide screens */
+    .dashboard {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+}
+
+/* ========================================
+   Mobile-Specific Styles (d640px)
+   ======================================== */
+
+@media (max-width: 639px) {
+    /* Compact Header */
+    .header {
+        padding: var(--spacing-md) 0;
+    }
+
+    .header__content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-md);
+    }
+
+    .header__title {
+        font-size: var(--font-size-xl);
+    }
+
+    .header__subtitle {
+        font-size: var(--font-size-xs);
+    }
+
+    .header__actions {
+        width: 100%;
+        flex-direction: column;
+        gap: var(--spacing-sm);
+    }
+
+    /* Full-Width Status Indicator */
+    .status-indicator {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    /* Single Column Dashboard */
+    .dashboard {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-md);
+    }
+
+    /* Compact Metric Cards */
+    .metric-card {
+        padding: var(--spacing-md);
+    }
+
+    .metric-card__header {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+        align-items: flex-start;
+    }
+
+    .metric-card__title {
+        font-size: var(--font-size-base);
+    }
+
+    /* Smaller Value Font on Mobile */
+    .metric-row__value--large {
+        font-size: var(--font-size-xl);
+    }
+
+    /* Stack Metric Rows on Very Small Screens */
+    .metric-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-xs);
+    }
+
+    .metric-row__value {
+        text-align: left;
+    }
+
+    /* Compact Error Messages */
+    .error-message,
+    .warning-message {
+        padding: var(--spacing-sm);
+    }
+
+    .error-message__title,
+    .warning-message__title {
+        font-size: var(--font-size-sm);
+    }
+
+    .error-message__text,
+    .warning-message__text {
+        font-size: var(--font-size-xs);
+    }
+}
+
+/* ========================================
+   Touch Device Optimizations
+   ======================================== */
+
+/* Increase touch target size for interactive elements */
+@media (pointer: coarse) {
+    /* Ensure minimum 44x44px touch targets (WCAG 2.1 Level AAA) */
+    button,
+    a,
+    input,
+    select,
+    textarea {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    /* Larger padding for touch comfort */
+    .metric-card {
+        padding: var(--spacing-lg);
+    }
+
+    .metric-row {
+        padding: var(--spacing-md) 0;
+    }
+
+    /* Disable hover effects on touch devices */
+    .metric-card:hover {
+        box-shadow: var(--shadow-sm);
+    }
+}
+
+/* ========================================
+   High Contrast Mode Support
+   ======================================== */
+
+@media (prefers-contrast: high) {
+    :root {
+        /* Increase contrast ratios */
+        --color-text-primary: #000000;
+        --color-text-secondary: #333333;
+        --color-bg-primary: #ffffff;
+        --color-bg-secondary: #f5f5f5;
+        --color-border: #000000;
+    }
+
+    /* Stronger borders */
+    .metric-card,
+    .error-message,
+    .warning-message {
+        border-width: 2px;
+    }
+
+    /* Remove subtle shadows */
+    .metric-card,
+    .header {
+        box-shadow: none;
+    }
+
+    /* Ensure focus indicators are visible */
+    :focus-visible {
+        outline: 3px solid #000000;
+        outline-offset: 3px;
+    }
+
+    /* High contrast badges */
+    .metric-card__badge {
+        border: 2px solid currentColor;
+    }
+}
+
+/* ========================================
+   Dark Mode High Contrast
+   ======================================== */
+
+@media (prefers-color-scheme: dark) and (prefers-contrast: high) {
+    :root {
+        --color-text-primary: #ffffff;
+        --color-text-secondary: #cccccc;
+        --color-bg-primary: #000000;
+        --color-bg-secondary: #1a1a1a;
+        --color-border: #ffffff;
+    }
+
+    :focus-visible {
+        outline-color: #ffffff;
+    }
+}
+
+/* ========================================
+   Print Styles
+   ======================================== */
+
+@media print {
+    /* Reset colors for printing */
+    :root {
+        --color-bg-primary: #ffffff;
+        --color-bg-secondary: #ffffff;
+        --color-text-primary: #000000;
+        --color-text-secondary: #333333;
+    }
+
+    /* Remove shadows and borders */
+    .metric-card,
+    .header {
+        box-shadow: none;
+        border: 1px solid #000000;
+    }
+
+    /* Hide interactive elements */
+    .header__actions,
+    .status-indicator {
+        display: none;
+    }
+
+    /* Expand all content */
+    .dashboard {
+        display: block;
+    }
+
+    .metric-card {
+        page-break-inside: avoid;
+        margin-bottom: var(--spacing-lg);
+    }
+
+    /* Ensure dark backgrounds don't waste ink */
+    .metric-card__badge {
+        background-color: transparent !important;
+        border: 1px solid #000000;
+        color: #000000 !important;
+    }
+
+    /* Remove animations */
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ========================================
+   Landscape Orientation (Mobile)
+   ======================================== */
+
+@media (max-width: 896px) and (orientation: landscape) {
+    /* Reduce vertical spacing in landscape mode */
+    .header {
+        padding: var(--spacing-sm) 0;
+        margin-bottom: var(--spacing-md);
+    }
+
+    .container {
+        padding: var(--spacing-md);
+    }
+
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--spacing-md);
+    }
+
+    .metric-card {
+        padding: var(--spacing-md);
+    }
+}
+
+/* ========================================
+   Screen Reader Enhancements
+   ======================================== */
+
+/* Ensure screen readers announce loading states */
+[aria-busy="true"] {
+    cursor: wait;
+}
+
+/* Announce live region updates */
+[aria-live="polite"] {
+    position: relative;
+}
+
+/* ========================================
+   Focus Management for Accessibility
+   ======================================== */
+
+/* Skip to main content link (hidden but accessible) */
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: var(--color-primary);
+    color: white;
+    padding: var(--spacing-sm) var(--spacing-md);
+    text-decoration: none;
+    z-index: 100;
+    border-radius: var(--radius-md);
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+/* ========================================
+   Reduced Data Mode (Save Bandwidth)
+   ======================================== */
+
+@media (prefers-reduced-data: reduce) {
+    /* Disable animations to save CPU */
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    /* Remove decorative images */
+    .decorative-image {
+        display: none;
+    }
+}
+
+/* ========================================
+   Browser-Specific Fixes
+   ======================================== */
+
+/* Safari iOS - Prevent text size adjustment */
+@supports (-webkit-touch-callout: none) {
+    body {
+        -webkit-text-size-adjust: 100%;
+    }
+}
+
+/* Firefox - Smooth scrolling */
+@supports (scrollbar-width: thin) {
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-border) var(--color-bg-secondary);
+    }
+}
+
+/* Chromium - Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-secondary);
+}
+
+/* ========================================
+   Utility Classes for Responsive Design
+   ======================================== */
+
+/* Visibility Utilities */
+.mobile-only {
+    display: block;
+}
+
+.tablet-up {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .mobile-only {
+        display: none;
+    }
+
+    .tablet-up {
+        display: block;
+    }
+}
+
+.desktop-only {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .desktop-only {
+        display: block;
+    }
+}
+
+/* ========================================
+   Performance Optimizations
+   ======================================== */
+
+/* GPU Acceleration for Animations */
+.metric-card,
+.status-indicator__dot {
+    will-change: transform;
+}
+
+/* Content Visibility for Off-Screen Elements */
+@supports (content-visibility: auto) {
+    .metric-card {
+        content-visibility: auto;
+        contain-intrinsic-size: 0 400px;
+    }
+}

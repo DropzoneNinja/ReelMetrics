@@ -1,0 +1,520 @@
+openapi: 3.0.3
+info:
+  title: Media Stats Monitor API
+  description: Internal REST API for the Media Stats Monitor dashboard
+  version: 1.0.0
+  contact:
+    name: ReelMetrics Team
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local development server
+  - url: http://{host}:{port}/api/v1
+    description: Custom deployment
+    variables:
+      host:
+        default: localhost
+      port:
+        default: "8080"
+
+security:
+  - BasicAuth: []
+
+paths:
+  /health:
+    get:
+      summary: Health check endpoint
+      description: Returns service health status
+      tags:
+        - System
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Service is degraded or unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /metrics/current:
+    get:
+      summary: Get current metrics
+      description: Returns the latest metrics from all collectors (download, disk, library)
+      tags:
+        - Metrics
+      responses:
+        '200':
+          description: Successfully retrieved current metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentMetrics'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /metrics/download/history:
+    get:
+      summary: Get download speed history
+      description: Returns historical download speed metrics for the specified time range
+      tags:
+        - Metrics
+      parameters:
+        - name: range
+          in: query
+          description: Time range for historical data
+          required: false
+          schema:
+            type: string
+            enum: [24h, 7d, 30d]
+            default: 24h
+      responses:
+        '200':
+          description: Successfully retrieved download history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadHistory'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /metrics/disk/history:
+    get:
+      summary: Get disk usage history
+      description: Returns historical disk utilization metrics for the specified time range
+      tags:
+        - Metrics
+      parameters:
+        - name: range
+          in: query
+          description: Time range for historical data
+          required: false
+          schema:
+            type: string
+            enum: [24h, 7d, 30d]
+            default: 7d
+        - name: volume
+          in: query
+          description: Filter by specific volume path (returns all if not specified)
+          required: false
+          schema:
+            type: string
+            example: /mnt/media
+      responses:
+        '200':
+          description: Successfully retrieved disk history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiskHistory'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /metrics/library/history:
+    get:
+      summary: Get library statistics history
+      description: Returns historical media library counts for the specified time range
+      tags:
+        - Metrics
+      parameters:
+        - name: range
+          in: query
+          description: Time range for historical data
+          required: false
+          schema:
+            type: string
+            enum: [24h, 7d, 30d]
+            default: 7d
+      responses:
+        '200':
+          description: Successfully retrieved library history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryHistory'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /config:
+    get:
+      summary: Get configuration
+      description: Returns non-sensitive configuration values
+      tags:
+        - Configuration
+      responses:
+        '200':
+          description: Successfully retrieved configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Configuration'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+components:
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+        - timestamp
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unavailable]
+          description: Overall service health status
+        timestamp:
+          type: string
+          format: date-time
+          description: Health check timestamp
+        collectors:
+          type: object
+          description: Status of individual metric collectors
+          properties:
+            sabnzbd:
+              $ref: '#/components/schemas/CollectorStatus'
+            jellyfin:
+              $ref: '#/components/schemas/CollectorStatus'
+            disk:
+              $ref: '#/components/schemas/CollectorStatus'
+
+    CollectorStatus:
+      type: object
+      required:
+        - status
+        - last_success
+      properties:
+        status:
+          type: string
+          enum: [ok, warning, error]
+        last_success:
+          type: string
+          format: date-time
+          description: Timestamp of last successful collection
+        error_message:
+          type: string
+          description: Error message if status is error
+
+    CurrentMetrics:
+      type: object
+      required:
+        - timestamp
+        - download
+        - disk
+        - library
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Response generation timestamp
+        download:
+          $ref: '#/components/schemas/DownloadMetric'
+        disk:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiskMetric'
+        library:
+          $ref: '#/components/schemas/LibraryMetric'
+
+    DownloadMetric:
+      type: object
+      required:
+        - timestamp
+        - speed_mbps
+        - queue_size
+        - status
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        speed_mbps:
+          type: number
+          format: float
+          description: Download speed in megabits per second
+          example: 13.65
+        speed_bytes_per_sec:
+          type: integer
+          description: Download speed in bytes per second
+          example: 13650000
+        queue_size:
+          type: integer
+          description: Number of items in download queue
+          example: 3
+        queue_size_gb:
+          type: number
+          format: float
+          description: Total size of queued downloads in GB
+          example: 10.0
+        time_left:
+          type: string
+          description: Estimated completion time (HH:MM:SS format)
+          example: "00:16:44"
+          nullable: true
+        status:
+          type: string
+          enum: [Downloading, Idle, Paused, Error]
+        connection_status:
+          type: string
+          enum: [Connected, Unreachable, AuthError]
+
+    DiskMetric:
+      type: object
+      required:
+        - timestamp
+        - volume_path
+        - total_gb
+        - used_gb
+        - available_gb
+        - percent_used
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        volume_path:
+          type: string
+          example: /mnt/media
+        total_gb:
+          type: number
+          format: float
+          description: Total volume capacity in GB
+          example: 1863.01
+        used_gb:
+          type: number
+          format: float
+          description: Used space in GB
+          example: 1490.41
+        available_gb:
+          type: number
+          format: float
+          description: Available space in GB
+          example: 372.60
+        percent_used:
+          type: number
+          format: float
+          description: Usage percentage (0-100)
+          example: 80.0
+        warning_level:
+          type: string
+          enum: [normal, warning, critical]
+          description: Alert level based on thresholds (80% warning, 90% critical)
+
+    LibraryMetric:
+      type: object
+      required:
+        - timestamp
+        - movie_count
+        - series_count
+        - episode_count
+        - connection_status
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        movie_count:
+          type: integer
+          description: Total movies in library
+          example: 1247
+        series_count:
+          type: integer
+          description: Total TV series in library
+          example: 48
+        episode_count:
+          type: integer
+          description: Total episodes in library
+          example: 3456
+        connection_status:
+          type: string
+          enum: [Connected, Unreachable, AuthError]
+        last_scan_time:
+          type: string
+          format: date-time
+          description: Last library scan time from Jellyfin
+          nullable: true
+
+    DownloadHistory:
+      type: object
+      required:
+        - range
+        - data_points
+      properties:
+        range:
+          type: string
+          enum: [24h, 7d, 30d]
+        data_points:
+          type: array
+          items:
+            type: object
+            required:
+              - timestamp
+              - speed_mbps
+            properties:
+              timestamp:
+                type: string
+                format: date-time
+              speed_mbps:
+                type: number
+                format: float
+
+    DiskHistory:
+      type: object
+      required:
+        - range
+        - volumes
+      properties:
+        range:
+          type: string
+          enum: [24h, 7d, 30d]
+        volumes:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              required:
+                - timestamp
+                - percent_used
+              properties:
+                timestamp:
+                  type: string
+                  format: date-time
+                percent_used:
+                  type: number
+                  format: float
+
+    LibraryHistory:
+      type: object
+      required:
+        - range
+        - data_points
+      properties:
+        range:
+          type: string
+          enum: [24h, 7d, 30d]
+        data_points:
+          type: array
+          items:
+            type: object
+            required:
+              - timestamp
+              - movie_count
+              - series_count
+              - episode_count
+            properties:
+              timestamp:
+                type: string
+                format: date-time
+              movie_count:
+                type: integer
+              series_count:
+                type: integer
+              episode_count:
+                type: integer
+
+    Configuration:
+      type: object
+      properties:
+        sabnzbd_host:
+          type: string
+          example: localhost
+        sabnzbd_port:
+          type: integer
+          example: 8080
+        jellyfin_base_url:
+          type: string
+          example: http://jellyfin.local:8096
+        monitored_volumes:
+          type: array
+          items:
+            type: string
+          example: ["/mnt/media", "/mnt/downloads"]
+        collection_intervals:
+          type: object
+          properties:
+            download_seconds:
+              type: integer
+              example: 30
+            disk_minutes:
+              type: integer
+              example: 5
+            library_minutes:
+              type: integer
+              example: 5
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: object
+          description: Additional error context
+
+  responses:
+    UnauthorizedError:
+      description: Authentication required or credentials invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: UNAUTHORIZED
+            message: Invalid credentials
+
+    BadRequestError:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: BAD_REQUEST
+            message: Invalid time range specified
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: INTERNAL_SERVER_ERROR
+            message: An unexpected error occurred
+
+tags:
+  - name: System
+    description: System health and status endpoints
+  - name: Metrics
+    description: Metric collection and retrieval endpoints
+  - name: Configuration
+    description: Configuration management endpoints
